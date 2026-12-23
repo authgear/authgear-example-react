@@ -43,19 +43,19 @@ const Home: React.FC = () => {
       );
   }, []);
 
-  const logout = useCallback(() => {
-    authgear
-      .logout({
-        redirectURI: "http://localhost:4000/",
-      })
-      .then(
-        () => {
-          setGreetingMessage("");
-        },
-        (err) => {
-          console.error(err);
-        }
-      );
+  const logout = useCallback(async () => {
+    try {
+      // force: clear the local session even if revoking the token fails.
+      await authgear.logout({
+        force: true,
+        redirectURI: window.location.origin + "/",
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      // Logout does not navigate. Reload at "/" so the page starts logged out.
+      window.location.replace("/");
+    }
   }, []);
 
   const userSetting = useCallback(
