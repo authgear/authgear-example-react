@@ -1,6 +1,6 @@
 // src/context/UserProvider.tsx
 import React, { createContext, useEffect, useState, useMemo } from "react";
-import authgear from "@authgear/web";
+import authgear, { SessionState } from "@authgear/web";
 
 interface UserContextValue {
   isLoggedIn: boolean;
@@ -17,8 +17,12 @@ interface UserContextProviderProps {
 const UserContextProvider: React.FC<UserContextProviderProps> = ({
   children,
 }) => {
-  // By default the user is not logged in
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  // configure() has resolved before the first render, so start from the
+  // current state: the delegate below is set too late to see a restored
+  // session.
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(
+    authgear.sessionState === SessionState.Authenticated
+  );
 
   useEffect(() => {
     // When the sessionState changed, logged in state will also be changed
